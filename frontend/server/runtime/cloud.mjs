@@ -142,10 +142,14 @@ export async function content(req, res, kind) {
     send(res, 200, { projects: value, revision: result });
 }
 export function handler(action) {
-    return async (req, res) => { try {
-        await action(req, res);
-    }
-    catch (e) {
-        send(res, e instanceof HttpError ? e.status : 500, { error: e instanceof HttpError ? e.message : "Unable to complete this request. Please try again." });
-    } };
+    return async (req, res) => {
+        try {
+            await action(req, res);
+        }
+        catch (e) {
+            send(res, e instanceof HttpError ? e.status : 500, {
+                error: e instanceof HttpError ? e.message : "Unable to complete this request. Please try again."
+            });
+        }
+    };
 }

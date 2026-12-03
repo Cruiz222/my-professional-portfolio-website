@@ -1,28 +1,31 @@
 import { useEffect, useState } from "react";
 function About() {
   const [image, setImage] = useState("/profile.png");
-  const [backgroundImage, setBackgroundImage] = useState("/profile.png");
   useEffect(() => {
-    const load = () => { fetch(import.meta.env.DEV ? "/profile.json" : "/api/content?kind=profile", {cache:"no-store"}).then(r => r.json()).then(d => { setImage(d.image || "/profile.png"); setBackgroundImage(d.backgroundImage || "/profile.png"); }).catch(() => {}); };
+    const load = () => { fetch(import.meta.env.DEV ? "/profile.json" : "/api/content?kind=profile", {cache:"no-store"}).then(r => r.json()).then(d => { setImage(d.image || "/profile.png"); }).catch(() => {}); };
     load(); window.addEventListener("focus", load); window.addEventListener("portfolio-profile-updated", load);
     return () => { window.removeEventListener("focus", load); window.removeEventListener("portfolio-profile-updated", load); };
   }, []);
   return (
     <section id="about" className="hero section">
-      <img className="portrait-backdrop" src={backgroundImage} alt="" aria-hidden="true" />
       <div>
         <p className="eyebrow">CruizTech / John Abah / Engineering portfolio</p>
         <h1>
-          Thoughtful software.
+          Building intelligent
           <br />
-          <span>Intelligent solutions.</span>
+          <span>software solutions.</span>
           <br />
-          Security in mind.
+          Engineered with intent.
         </h1>
         <p className="hero-intro">
-          I'm John, an emerging software engineer exploring the intersection of
-          full stack development, artificial intelligence, and cybersecurity.
+          I'm John Abah, an AI-native software engineer building practical
+          applications, intelligent systems, and secure backend solutions.
         </p>
+        <div className="hero-capabilities" aria-label="Core capabilities">
+          <span>✳ AI Engineering</span>
+          <span>⌘ Backend Development</span>
+          <span>◈ Cybersecurity</span>
+        </div>
         <div className="hero-actions">
           <a className="button primary" href="#projects">
             Explore my projects ↗

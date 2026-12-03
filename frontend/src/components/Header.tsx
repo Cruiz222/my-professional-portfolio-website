@@ -7,6 +7,7 @@ function Header() {
       <nav aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#building">Building</a>
         <a href="#skills">Skills</a>
         <a href="#journey">Journey</a>
         <a className="nav-contact" href="#contact">

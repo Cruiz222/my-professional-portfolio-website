@@ -23,7 +23,8 @@ function Projects({
   error: string;
 }) {
   const [category, setCategory] = useState<(typeof categories)[number]>("All");
-  const visibleProjects = projects.filter(
+  const completedProjects = projects.filter((project) => project.status === "completed");
+  const visibleProjects = completedProjects.filter(
     (project) => category === "All" || project.category === category,
   );
   return (
@@ -37,7 +38,7 @@ function Projects({
           </p>
         </div>
         <span className="project-count">
-          {String(projects.length).padStart(2, "0")} projects
+          {String(completedProjects.length).padStart(2, "0")} projects
         </span>
       </div>
       <div
@@ -73,8 +74,8 @@ function Projects({
         <div className="empty-state">
           <h3>More to build. More to share.</h3>
           <p>
-            {projects.length === 0
-              ? "No projects have been published yet."
+            {completedProjects.length === 0
+              ? "Completed projects will appear here once published."
               : `No ${category} projects have been added yet.`}
           </p>
           {category !== "All" && (

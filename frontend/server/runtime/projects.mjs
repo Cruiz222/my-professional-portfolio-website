@@ -10,6 +10,7 @@ export const contributions = [
     "Personal project",
     "Contributed project",
 ];
+export const projectStatuses = ["completed", "in-progress", "concept"];
 function text(value, label, limit, required = true) {
     if (typeof value !== "string" ||
         value.trim().length > limit ||
@@ -52,6 +53,9 @@ export function parseProjects(value) {
             throw new Error("Choose a valid project category.");
         if (!contributions.includes(row.contribution))
             throw new Error("Choose a valid contribution.");
+        const status = row.status === undefined ? "completed" : row.status;
+        if (!projectStatuses.includes(status))
+            throw new Error("Choose a valid project status.");
         if (!Array.isArray(row.technologies))
             throw new Error("Technologies must be a list.");
         return {
@@ -69,6 +73,9 @@ export function parseProjects(value) {
             contribution: row.contribution,
             repositoryUrl: link(row.repositoryUrl, "Repository URL"),
             demoUrl: link(row.demoUrl, "Demo URL"),
+            status: status,
+            ...(row.phase !== undefined ? { phase: text(row.phase, "Development phase", 100, false) } : {}),
+            ...(row.updatedAt !== undefined ? { updatedAt: text(row.updatedAt, "Update date", 40, false) } : {}),
             ...(row.images !== undefined ? { images: parseImages(row.images) } : {}),
         };
     });

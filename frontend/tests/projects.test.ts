@@ -23,6 +23,10 @@ test("content validation normalizes input and rejects unsafe or malformed data",
   assert.deepEqual(parseProjects([]), []);
   const [result] = parseProjects([project]);
   assert.equal(result.title, "Test project");
+  assert.equal(result.status, "completed", "legacy project records default to completed");
+  assert.equal(parseProjects([{ ...project, status: "in-progress" }])[0].status, "in-progress");
+  assert.equal(parseProjects([{ ...project, status: "concept" }])[0].status, "concept");
+  assert.throws(() => parseProjects([{ ...project, status: "unknown" }]));
   assert.deepEqual(result.technologies, ["React"]);
   assert.throws(() => parseProjects([{ ...project, title: "   " }]));
   assert.throws(() =>

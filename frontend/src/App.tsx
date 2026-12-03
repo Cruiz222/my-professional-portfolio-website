@@ -1,7 +1,9 @@
 import "./App.css";
+import BackgroundPortrait from "./components/BackgroundPortrait";
 import Header from "./components/Header";
 import About from "./components/About";
 import Projects from "./components/Projects";
+import InProgress from "./components/InProgress";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useProjects } from "./data/useProjects";
 const ProjectManager = lazy(() => import("./components/ProjectManager"));
@@ -14,6 +16,38 @@ function App() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  useEffect(() => {
+    if (hash === "#manage-projects" || hash === "#admin") return;
+
+    const elements = document.querySelectorAll<HTMLElement>(
+      "#main > .section, .project-card, .skill-grid article, .milestones article, .building-grid > *"
+    );
+
+    if (!("IntersectionObserver" in window)) {
+      elements.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -45px 0px",
+      }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, [hash, projects, loading]);
+
   if (hash === "#manage-projects" || hash === "#admin") {
     return (
       <Suspense
@@ -32,6 +66,7 @@ function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <BackgroundPortrait />
       <Header />
       <main id="main">
         <About />
@@ -41,8 +76,9 @@ function App() {
           loading={loading}
           error={error}
         />
+        <InProgress projects={projects.filter((project) => project.status === "in-progress" || project.status === "concept")} />
         <section id="skills" className="section">
-          <p className="eyebrow">02 / Skills & direction</p>
+          <p className="eyebrow">03 / Skills & direction</p>
           <h2>A foundation built through practice.</h2>
           <div className="skill-grid">
             <article>
@@ -72,7 +108,7 @@ function App() {
         </section>
         <section id="journey" className="section journey">
           <div>
-            <p className="eyebrow">03 / Engineering journey</p>
+            <p className="eyebrow">04 / Engineering journey</p>
             <h2>
               Build. Understand.
               <br />
@@ -108,7 +144,7 @@ function App() {
           </div>
         </section>
         <section id="contact" className="section contact">
-          <p className="eyebrow">04 / Contact</p>
+          <p className="eyebrow">05 / Contact</p>
           <h2>
             Good work starts
             <br />

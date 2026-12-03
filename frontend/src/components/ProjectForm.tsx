@@ -1,7 +1,7 @@
 import ImagePicker from "./ImagePicker";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { categories, contributions, parseProjects } from "../data/projects";
+import { categories, contributions, projectStatuses, parseProjects } from "../data/projects";
 import type { Project } from "../data/projects";
 
 interface Props {
@@ -27,6 +27,9 @@ function ProjectForm({ project, saving, onSave, onCancel }: Props) {
     project?.repositoryUrl ?? "",
   );
   const [demoUrl, setDemoUrl] = useState(project?.demoUrl ?? "");
+  const [status, setStatus] = useState<Project["status"]>(project?.status ?? "completed");
+  const [phase, setPhase] = useState(project?.phase ?? "");
+  const [updatedAt, setUpdatedAt] = useState(project?.updatedAt ?? "");
   const [preparingImages, setPreparingImages] = useState(false);
   const [images, setImages] = useState<string[]>(project?.images ?? []);
   const [error, setError] = useState("");
@@ -48,6 +51,9 @@ function ProjectForm({ project, saving, onSave, onCancel }: Props) {
             .filter(Boolean),
           repositoryUrl,
           demoUrl,
+          status,
+          phase,
+          updatedAt,
           images,
         },
       ]);
@@ -105,6 +111,14 @@ function ProjectForm({ project, saving, onSave, onCancel }: Props) {
             <option key={value}>{value}</option>
           ))}
         </select>
+        <label htmlFor="project-status">Project status</label>
+        <select id="project-status" value={status} onChange={(event) => setStatus(event.target.value as Project["status"])}>
+          {projectStatuses.map((value) => <option key={value} value={value}>{value === "in-progress" ? "In progress" : value === "concept" ? "Early concept" : "Completed"}</option>)}
+        </select>
+        <label htmlFor="project-phase">Current phase / focus (optional)</label>
+        <input id="project-phase" value={phase} maxLength={100} onChange={(event) => setPhase(event.target.value)} placeholder="e.g. Integrating read-only swap quotes" />
+        <label htmlFor="project-updated">Latest update (optional)</label>
+        <input id="project-updated" value={updatedAt} maxLength={40} onChange={(event) => setUpdatedAt(event.target.value)} placeholder="e.g. December 2026" />
         <label htmlFor="project-technologies">
           Technologies (comma-separated, optional)
         </label>

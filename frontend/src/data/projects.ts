@@ -10,6 +10,8 @@ export const contributions = [
   "Contributed project",
 ] as const;
 export type ProjectCategory = (typeof categories)[number];
+export const projectStatuses = ["completed", "in-progress", "concept"] as const;
+export type ProjectStatus = (typeof projectStatuses)[number];
 export interface Project {
   id: string;
   title: string;
@@ -20,6 +22,9 @@ export interface Project {
   repositoryUrl: string;
   demoUrl: string;
   images?: string[];
+  status: ProjectStatus;
+  phase?: string;
+  updatedAt?: string;
 }
 
 function text(
@@ -77,6 +82,9 @@ export function parseProjects(value: unknown): Project[] {
       throw new Error("Choose a valid project category.");
     if (!contributions.includes(row.contribution as Project["contribution"]))
       throw new Error("Choose a valid contribution.");
+    const status = row.status === undefined ? "completed" : row.status;
+    if (!projectStatuses.includes(status as ProjectStatus))
+      throw new Error("Choose a valid project status.");
     if (!Array.isArray(row.technologies))
       throw new Error("Technologies must be a list.");
     return {
@@ -96,6 +104,9 @@ export function parseProjects(value: unknown): Project[] {
       contribution: row.contribution as Project["contribution"],
       repositoryUrl: link(row.repositoryUrl, "Repository URL"),
       demoUrl: link(row.demoUrl, "Demo URL"),
+      status: status as ProjectStatus,
+      ...(row.phase !== undefined ? { phase: text(row.phase, "Development phase", 100, false) } : {}),
+      ...(row.updatedAt !== undefined ? { updatedAt: text(row.updatedAt, "Update date", 40, false) } : {}),
       ...(row.images !== undefined ? { images: parseImages(row.images) } : {}),
     };
   });
